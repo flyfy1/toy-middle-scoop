@@ -1,0 +1,40 @@
+{
+  "name": "The Middle Scoop · integ.life",
+  "short_name": "The Middle Scoop",
+  "description": "Half a watermelon on a bamboo mat and a steel spoon. Push in, drag a short way and lift: one ball of wet red flesh at a time, the hole stays, juice gathers in it and seeds turn up. Everyone knows the middle is the sweetest. Eat it, or save it and send the melon to a friend. A tiny calming toy, no sign-up.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#E3D3A6",
+  "theme_color": "#E3D3A6",
+  "categories": [
+    "games",
+    "entertainment",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
