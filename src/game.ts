@@ -424,6 +424,10 @@ export function startGame(canvas: HTMLCanvasElement, cb: Callbacks, gift: 0 | 1 
     ball = null
     ballR = 0
     m0.scoops++
+    scoops++
+    bump('scoop.n')
+    act('scoop')
+    cb.onCount(scoops)
     afterScoop(bx, by)
     // spit the seeds 300 ms after the bites
     for (let i = 0; i < n; i++) {
@@ -635,10 +639,6 @@ export function startGame(canvas: HTMLCanvasElement, cb: Callbacks, gift: 0 | 1 
       if (fly.t >= FLY_S) {
         fly = null
         sfx.eat()
-        scoops++
-        bump('scoop.n')
-        act('scoop')
-        cb.onCount(scoops)
         sp.lift = 0
       }
     } else if (liftT < 0 && sp.lift > 0) sp.lift = Math.max(0, sp.lift - dt * 4)
