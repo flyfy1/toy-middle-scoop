@@ -457,6 +457,32 @@ export function startGame(canvas: HTMLCanvasElement, cb: Callbacks, gift: 0 | 1 
   // ---------- input ----------
   const toWorld = (e: PointerEvent) => ({ x: (e.clientX - view.ox) / view.s, y: (e.clientY - view.oy) / view.s })
   let primary = -1
+  /** the spoon goes into the flesh if its bowl is over some. Asked on the press, and again on every step while the
+   *  finger stays down: a press that lands while the last scoop is on its way to the mouth, or one that starts on
+   *  the rind or the mat and is dragged onto the flesh, still digs. */
+  function tryBite(): boolean {
+    const b = bowl()
+    if (!overFlesh(b.x, b.y)) return false
+    melon.begin()
+    sp.dig = true
+    sp.resist = true
+    sp.biteT = 0
+    sp.biteX = b.x
+    sp.biteY = b.y
+    sp.s = 0
+    sp.tickS = 0
+    sp.vol = 0
+    sp.full = false
+    sp.seeds = []
+    sp.vx = sp.vy = 0
+    sfx.bite()
+    haptic(10)
+    if (melon.wetAt(b.x, b.y) > 0) {
+      ripple = { x: b.x, y: b.y, t: 0 }
+      sfx.juice()
+    }
+    return true
+  }
   const onDown = (e: PointerEvent) => {
     if (shot) return
     if (primary !== -1 && e.pointerId !== primary) return
@@ -481,28 +507,9 @@ export function startGame(canvas: HTMLCanvasElement, cb: Callbacks, gift: 0 | 1 
       /* a synthetic or already-lifted pointer */
     }
     if (m0.bowl === 2) return newMelon()
+    // the last scoop still leaving the spoon: the press is kept, and step() bites as soon as the spoon is free
     if (m0.bowl || slide || liftT >= 0 || fly) return
-    const b = bowl()
-    if (overFlesh(b.x, b.y)) {
-      melon.begin()
-      sp.dig = true
-      sp.resist = true
-      sp.biteT = 0
-      sp.biteX = b.x
-      sp.biteY = b.y
-      sp.s = 0
-      sp.tickS = 0
-      sp.vol = 0
-      sp.full = false
-      sp.seeds = []
-      sfx.bite()
-      haptic(10)
-      if (melon.wetAt(b.x, b.y) > 0) {
-        ripple = { x: b.x, y: b.y, t: 0 }
-        sfx.juice()
-      }
-      return
-    }
+    if (tryBite()) return
     // a knock on the rind (the finger on the green edge or the white rind)
     const r = Math.hypot(p.x - CX - slideX, p.y - CY)
     if (r > R_FLESH - 1 && r < 168) {
@@ -624,6 +631,8 @@ export function startGame(canvas: HTMLCanvasElement, cb: Callbacks, gift: 0 | 1 
       // hovering (mouse) or resting: the spoon follows the pointer
       sp.fx += (sp.tx - sp.fx) * Math.min(1, dt * 40)
       sp.fy += (sp.ty - sp.fy) * Math.min(1, dt * 40)
+      // a finger still down with an empty, free spoon: bite the moment the bowl is over flesh
+      if (sp.down && !sp.dig && !m0.bowl && !slide && liftT < 0 && !fly) tryBite()
     }
 
     // the lift and the ball's trip to the mouth
