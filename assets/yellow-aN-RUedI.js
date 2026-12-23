@@ -1,0 +1,1 @@
+var e={body:[244,196,48],pale:[250,228,160],pink:[250,240,214],seed:[92,56,28],juice:[214,150,20]};export{e as YELLOW};
